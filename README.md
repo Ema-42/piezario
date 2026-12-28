@@ -14,6 +14,29 @@ Rompecabezas en línea. Elige una lámina o sube tu foto, decide cuántas piezas
 
 Funciona en computadora, tablet y celular, en vertical y horizontal.
 
+## Capturas
+
+| Elegir piezas | Armar |
+| --- | --- |
+| <img src="docs/capturas/configurar.jpg" alt="Ventana para elegir cuántas piezas"> | <img src="docs/capturas/mesa.jpg" alt="Mesa con un rompecabezas de 48 piezas a medio armar"> |
+| **Retar con un código** | **Duelo en vivo** |
+| <img src="docs/capturas/sala.jpg" alt="Sala de espera con el código de cinco caracteres"> | <img src="docs/capturas/duelo.jpg" alt="Duelo con el avance del rival arriba"> |
+| **Resultado** | **Perfil** |
+| <img src="docs/capturas/ganador.jpg" alt="Pantalla de victoria con los tiempos"> | <img src="docs/capturas/perfil.jpg" alt="Historial con tiempos y calificaciones"> |
+| **Reto del día** | **Modo oscuro y colores** |
+| <img src="docs/capturas/reto.jpg" alt="Reto del día"> | <img src="docs/capturas/oscuro.jpg" alt="Portada en modo oscuro con el selector de color"> |
+
+En el celular, vertical y horizontal:
+
+<p>
+  <img src="docs/capturas/celular-inicio.jpg" alt="Portada en el celular" width="190">
+  <img src="docs/capturas/celular-mesa.jpg" alt="Mesa en el celular" width="190">
+  <img src="docs/capturas/celular-competir.jpg" alt="Competir en el celular" width="190">
+  <img src="docs/capturas/celular-oscuro.jpg" alt="Modo oscuro en el celular" width="190">
+</p>
+
+<img src="docs/capturas/duelo-celular.jpg" alt="Duelo en el celular en horizontal" width="600">
+
 ## Instalar y abrir
 
 Necesitas [Node.js](https://nodejs.org) 22 o más reciente.
