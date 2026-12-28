@@ -13,7 +13,7 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, view
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es" suppressHydrationWarning className={letra.variable}>
+    <html lang="es" data-scroll-behavior="smooth" suppressHydrationWarning className={letra.variable}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: GUION_CALMADO }} />
       </head>
