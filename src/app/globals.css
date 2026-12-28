@@ -430,7 +430,7 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-i
 .deslizador::-webkit-slider-thumb { appearance: none; width: 30px; height: 30px; margin-top: -10px; border-radius: 50%; background: var(--principal); border: 4px solid var(--tinta); transition: transform 0.25s var(--rebote); }
 .deslizador::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; background: var(--principal); border: 4px solid var(--tinta); }
 .deslizador:active::-webkit-slider-thumb { transform: scale(1.2); }
-.atajos { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.atajos { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
 .atajos button { min-height: 44px; border-radius: 40px; background: var(--fondo); font-weight: 700; transition: background 0.2s, color 0.2s; }
 .atajos button:hover { background: var(--fondo-hondo); }
 .atajos [aria-pressed="true"], .atajos [aria-pressed="true"]:hover { background: var(--tinta); color: var(--blanco); }

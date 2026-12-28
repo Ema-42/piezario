@@ -6,7 +6,9 @@ type Punto = [number, number];
 type Lado = Punto[] | null;
 
 export const MIN_PIEZAS = 6;
-export const MAX_PIEZAS = 600;
+export const MAX_PIEZAS = 1000;
+/** Por lado. La base de datos tiene el mismo tope, así que las imágenes muy alargadas no llegan a 1000. */
+const MAX_LADO = 40;
 
 export function azarCon(semilla: number) {
   let s = semilla | 0;
@@ -27,8 +29,8 @@ export function semillaDe(texto: string) {
 /** Todas las cantidades que dan piezas casi cuadradas para esa proporción. */
 export function rejillasPara(aspecto: number): Rejilla[] {
   const mejor = new Map<number, { r: Rejilla; e: number }>();
-  for (let filas = 2; filas <= 40; filas++) {
-    for (let cols = 2; cols <= 40; cols++) {
+  for (let filas = 2; filas <= MAX_LADO; filas++) {
+    for (let cols = 2; cols <= MAX_LADO; cols++) {
       const total = cols * filas;
       if (total < MIN_PIEZAS || total > MAX_PIEZAS) continue;
       const e = Math.abs(Math.log((aspecto * filas) / cols));

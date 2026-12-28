@@ -10,7 +10,7 @@ import { Icono } from "./Iconos";
 import { errorDe } from "./Piezas";
 
 const NIVELES: [number, string][] = [[30, "Un ratito"], [70, "Tranquilo"], [150, "Para la tarde"], [300, "Con paciencia"], [Infinity, "Maratón"]];
-const ATAJOS = [24, 48, 108, 204, 406];
+const ATAJOS = [24, 48, 108, 204, 406, 1000];
 
 export default function Configurar({ lamina, cerrar: salir, retar = false, nueva = false }: { lamina: Lamina; cerrar: () => void; retar?: boolean; nueva?: boolean }) {
   const router = useRouter();
@@ -36,6 +36,8 @@ export default function Configurar({ lamina, cerrar: salir, retar = false, nueva
   const cerrar = () => { if (mia) void guardarNombre(); salir(); };
   const r = opciones[i];
   const lineas = useMemo(() => new Corte(lamina.ancho, lamina.alto, r.cols, r.filas, semillaDe(lamina.id + r.total)).lineas(), [lamina, r]);
+  // Con muchas piezas las líneas van más suaves; si no, tapan la imagen.
+  const trazo = Math.max(0.4, Math.min(1, Math.sqrt(150 / r.total)));
   const marca = mejorMarca(datos, lamina.id, r.total, giro);
   const nivel = NIVELES.find(([n]) => r.total <= n)![1];
 
@@ -80,7 +82,7 @@ export default function Configurar({ lamina, cerrar: salir, retar = false, nueva
             <div className="config-marco" style={{ aspectRatio: `${lamina.ancho} / ${lamina.alto}`, "--asp": lamina.ancho / lamina.alto } as React.CSSProperties}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={lamina.src} alt={nombre} />
-              <svg key={r.total} viewBox={`0 0 ${lamina.ancho} ${lamina.alto}`} aria-hidden="true"><path d={lineas} className="corte-sombra" /><path d={lineas} className="corte-luz" /></svg>
+              <svg key={r.total} viewBox={`0 0 ${lamina.ancho} ${lamina.alto}`} aria-hidden="true"><g opacity={trazo}><path d={lineas} className="corte-sombra" /><path d={lineas} className="corte-luz" /></g></svg>
             </div>
           </ViewTransition>
         </div>
@@ -100,7 +102,7 @@ export default function Configurar({ lamina, cerrar: salir, retar = false, nueva
             <button className="redondo" onClick={() => setI(Math.max(0, i - 1))} disabled={i === 0} aria-label="Menos piezas"><Icono n="menos" /></button>
             <label>
               <input id="piezas-numero" inputMode="numeric" aria-label="Número de piezas" value={escrito ?? r.total}
-                onChange={(e) => setEscrito(e.target.value.replace(/\D/g, "").slice(0, 3))} onBlur={confirmar} onFocus={(e) => e.target.select()}
+                onChange={(e) => setEscrito(e.target.value.replace(/\D/g, "").slice(0, 4))} onBlur={confirmar} onFocus={(e) => e.target.select()}
                 onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} />
               <span>piezas, {r.cols} × {r.filas}</span>
             </label>
