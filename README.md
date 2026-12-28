@@ -2,7 +2,9 @@
 
 Rompecabezas en línea. Elige una lámina o sube tu foto, decide cuántas piezas (de 6 a 600) y ármala a tu ritmo o contra alguien.
 
-![Portada de Piezario](docs/portada.jpg)
+**Juega en línea: [piezario.vercel.app](https://piezario.vercel.app)**
+
+[![Portada de Piezario](docs/portada.jpg)](https://piezario.vercel.app)
 
 ## Qué puedes hacer
 
