@@ -394,7 +394,8 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-i
 
 /* ---------- ventanas ---------- */
 .config, .ventana { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0; padding: clamp(0px, 3vw, 40px); background: transparent; color: var(--tinta); display: none; overflow: auto; overscroll-behavior: contain; }
-.config[open], .ventana[open] { display: grid; place-items: center; }
+/* La fila mide al menos lo que su contenido: si no cabe, se desplaza en vez de cortarse por arriba. */
+.config[open], .ventana[open] { display: grid; grid-template-rows: minmax(max-content, auto); place-items: center; }
 .config::backdrop, .ventana::backdrop { background: rgb(var(--sombra-rgb) / 0.72); animation: aparecer 0.35s; }
 .ventana-caja { position: relative; width: min(460px, 100%); padding: clamp(20px, 4vw, 34px); border-radius: 30px; background: var(--blanco); animation: sube 0.45s var(--suave); }
 .config-caja { position: relative; width: min(1120px, 100%); display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr); border-radius: 32px; overflow: hidden; background: var(--blanco); animation: sube 0.5s var(--suave); transition: opacity 0.4s, transform 0.4s var(--suave); }
@@ -408,6 +409,12 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-i
 .corte-luz { stroke: rgb(255 255 255 / 0.9); stroke-width: 1; }
 .config-panel { display: grid; align-content: center; gap: 16px; padding: clamp(20px, 2.4vw, 34px); }
 .config-panel h2 { font-size: clamp(26px, 2.5vw, 36px); padding-right: 44px; }
+.nombre-foto { display: grid; gap: 6px; padding-right: 44px; font-weight: 700; }
+.nombre-foto span { outline: none; }
+.nombre-foto input { width: 100%; min-height: 54px; padding: 0 16px; border: 2px solid transparent; border-radius: 16px; background: var(--fondo); font-weight: 800; font-size: 21px; text-overflow: ellipsis; transition: background 0.2s, border-color 0.2s; }
+.nombre-foto input:hover { background: var(--fondo-hondo); }
+.nombre-foto input:focus { outline: none; border-color: var(--tinta); background: var(--blanco); }
+.nombre-foto input::placeholder { color: var(--tinta-media); font-weight: 500; opacity: 1; }
 .config-cerrar { position: absolute; top: 14px; right: 14px; z-index: 1; }
 .config-cerrar:hover { background: var(--fondo); }
 .listas { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -541,7 +548,7 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-i
   .config-marco { width: min(100%, calc(28svh * var(--asp))); }
   .config-panel { gap: 11px; padding: 18px 18px calc(20px + env(safe-area-inset-bottom, 0px)); }
   .config-caja > .config-panel .config-cerrar { background: var(--blanco); }
-  .config-panel h2 { padding: 0; }
+  .config-panel h2, .nombre-foto { padding: 0; }
   .cantidad input { font-size: 44px; }
 }
 /* Pestañas abajo, al alcance del pulgar. */
@@ -570,7 +577,7 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-i
   .hero { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-bottom: 92px; }
   .hero h1 { font-size: 40px; }
   .config-caja { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
-  .config-foto { align-content: center; }
+  .config-foto { align-items: start; }
   .config-marco { width: min(100%, calc(80svh * var(--asp))); }
   .sala { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }
   .sala > img { max-height: 64svh; }

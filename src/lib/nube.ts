@@ -133,6 +133,14 @@ function subirFoto(f: Foto) {
   }
   return p;
 }
+/** Manda el nombre nuevo y quita la marca de pendiente, salvo que mientras tanto se haya cambiado otra vez. */
+async function enviarNombre(f: Foto) {
+  await subiendo.get(f.id)?.catch(() => undefined);
+  const { data, error } = await nube().from("imagenes").update({ titulo: f.titulo }).eq("id", f.id).select("id");
+  if (error || !data.length) return;
+  const actual = (await fotosDe(f.dueno ?? null)).find((v) => v.id === f.id);
+  if (actual?.titulo === f.titulo) await ponerFoto({ ...actual, renombrada: false });
+}
 /** El id de la imagen en la nube; si es una foto que sigue subiendo, espera a que termine. */
 async function lista(id: string) { await subiendo.get(id)?.catch(() => undefined); return idNube(id); }
 
@@ -187,6 +195,12 @@ export function sincronizar() {
     const locales = await fotosDe(yo), remotas = new Map(enNube.data.map((f) => [f.id as string, f]));
     for (const f of locales) if (!remotas.has(f.id) && !f.retirada) await subirFoto(f).catch(() => undefined);
     for (const a of leer().armados.filter((v) => v.id.startsWith("l-"))) await enviarArmado(a).catch(() => undefined);
+    // Un nombre cambiado aquí manda sobre el de la nube; si no, vale el de la nube.
+    for (const f of locales) {
+      const r = remotas.get(f.id);
+      if (f.renombrada) await enviarNombre(f).catch(() => undefined);
+      else if (r && r.titulo !== f.titulo) await ponerFoto({ ...f, titulo: r.titulo });
+    }
     // Luego baja lo que falte.
     for (const f of enNube.data) if (!locales.some((l) => l.id === f.id)) {
       const { data } = await nube().storage.from("fotos").download(f.ruta);
@@ -235,6 +249,7 @@ puente.lista = (id, l, si) => sesion(async () => {
   return si ? nube().from("guardados").upsert(fila, { onConflict: "perfil_id,imagen_id,lista", ignoreDuplicates: true }) : nube().from("guardados").delete().match(fila);
 });
 puente.foto = (f) => (cuenta.perfil ? subirFoto(f) : Promise.resolve());
+puente.nombre = (f) => (cuenta.perfil ? enviarNombre(f) : Promise.resolve());
 puente.sinFoto = (id, historial) => sesion(async () => {
   if (historial) return nube().from("imagenes").update({ retirada_en: new Date().toISOString() }).eq("id", id);
   await nube().storage.from("fotos").remove([`${cuenta.id}/${id}.jpg`]);

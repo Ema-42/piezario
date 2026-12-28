@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { borrarArmado, calificar, alternarGuardado, ponerMovimiento, ponerSonido, reloj, useCalmado, useDatos, type Armado, type Lista } from "@/lib/guardado";
+import { borrarArmado, calificar, alternarGuardado, ponerMovimiento, ponerSonido, reloj, useCalmado, useDatos, useMias, type Armado, type Lista } from "@/lib/guardado";
 import { borrarCuenta, misRivales, pendienteDeTraer, salir, traerDelNavegador, useCuenta, type Rival } from "@/lib/nube";
 import { FormaCuenta } from "./Acceso";
 import { useDuelos } from "./Competir";
@@ -19,18 +19,20 @@ function Vacio({ children, a = "/#catalogo", texto = "Ir al catálogo" }: { chil
 
 function FilaArmado({ a, duelo }: { a: Armado; duelo?: { rival: { nombre: string } | null; gane: boolean | null } }) {
   const [borrar, setBorrar] = useState(false);
+  // Si es una foto mía, con el nombre que tiene ahora.
+  const titulo = useMias().find((l) => l.id === a.lamina)?.titulo ?? a.titulo;
   return (
     <li className="armado">
       <Miniatura id={a.lamina} />
       <div>
-        <b>{a.titulo}</b>
+        <b>{titulo}</b>
         <span>{a.cols * a.filas} piezas{a.giro && ", giradas"} · {fecha(a.fecha)}</span>
         {duelo?.rival && <span className="etiqueta" data-gana={duelo.gane || undefined}>{duelo.gane ? "Le ganaste a" : "Ganó"} {duelo.rival.nombre}</span>}
       </div>
       <time>{reloj(a.ms)}</time>
-      <Estrellas valor={a.calificacion} poner={(n) => calificar(a.id, n)} texto={`Calificación de ${a.titulo}`} />
+      <Estrellas valor={a.calificacion} poner={(n) => calificar(a.id, n)} texto={`Calificación de ${titulo}`} />
       {borrar ? <span className="confirma"><button onClick={() => borrarArmado(a.id)}>Borrar</button><button onClick={() => setBorrar(false)}>Conservar</button></span>
-        : <button className="redondo" aria-label={`Borrar ${a.titulo} del historial`} onClick={() => setBorrar(true)}><Icono n="basura" t={20} /></button>}
+        : <button className="redondo" aria-label={`Borrar ${titulo} del historial`} onClick={() => setBorrar(true)}><Icono n="basura" t={20} /></button>}
     </li>
   );
 }

@@ -40,20 +40,21 @@ export default function Portada() {
   const mias = useMias().filter((l) => !l.retirada), datos = useDatos(), calmado = useCalmado(), cuenta = useCuenta();
   const [filtro, setFiltro] = useState<string>("Todo");
   const [elegida, setElegida] = useState<Lamina | null>(null);
+  const [nueva, setNueva] = useState<string | null>(null);
   const [subiendo, setSubiendo] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [arrastre, setArrastre] = useState(false);
   const [lograda, setLograda] = useState(false);
   const archivo = useRef<HTMLInputElement>(null);
 
-  const elegir = (l: Lamina | null) => startTransition(() => setElegida(l));
+  const elegir = (l: Lamina | null) => startTransition(() => { setElegida(l); setNueva(null); });
   const subir = useCallback(async (f?: File | null) => {
     if (!f) return;
     setError(null);
     setSubiendo(true);
     try {
       const l = await agregarFoto(f);
-      startTransition(() => { setFiltro("Todo"); setElegida(l); });
+      startTransition(() => { setFiltro("Todo"); setElegida(l); setNueva(l.id); });
     } catch (e) {
       setError(e instanceof Error ? e.message : "No se pudo abrir la imagen.");
     } finally {
@@ -148,7 +149,7 @@ export default function Portada() {
         <footer><p>{cuenta.estado === "dentro" ? "Tus fotos y partidas se guardan en tu cuenta. Solo las ve quien compite contigo con esa foto." : "Sin cuenta, tus fotos y partidas se quedan solo en este navegador."}</p><button className="enlace" onClick={() => ponerMovimiento(calmado)}>{calmado ? "Activar animaciones" : "Quitar animaciones"}</button></footer>
       </section>
 
-      {elegida && <Configurar key={elegida.id} lamina={elegida} cerrar={() => elegir(null)} />}
+      {elegida && <Configurar key={elegida.id} lamina={elegida} nueva={nueva === elegida.id} cerrar={() => elegir(null)} />}
       <div className="suelta" data-ver={arrastre || undefined} aria-hidden={!arrastre}><p>Suelta tu imagen para hacerla rompecabezas</p></div>
     </main>
     </Marco>

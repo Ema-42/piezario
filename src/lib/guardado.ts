@@ -64,6 +64,7 @@ export const puente: Partial<{
   sinArmado: (id: string) => void;
   lista: (id: string, l: Lista, si: boolean) => void;
   foto: (f: Foto) => Promise<void>;
+  nombre: (f: Foto) => Promise<void>;
   sinFoto: (id: string, conHistorial: boolean) => void;
 }> = {};
 
@@ -162,7 +163,9 @@ export const useCalmado = () => useSyncExternalStore(suscribir, esCalmado, () =>
 
 /* ---------- fotos propias ---------- */
 
-export type Foto = { id: string; titulo: string; ancho: number; alto: number; blob: Blob; creada: number; dueno?: string | null; retirada?: boolean };
+export type Foto = { id: string; titulo: string; ancho: number; alto: number; blob: Blob; creada: number; dueno?: string | null; retirada?: boolean;
+  /** El nombre cambió aquí y la nube todavía no lo sabe. */
+  renombrada?: boolean };
 const NINGUNA: Lamina[] = [];
 let mias: Lamina[] = NINGUNA;
 let carga: Promise<void> | null = null;
@@ -195,7 +198,7 @@ export function cargarMias() {
   return (carga ??= fotosDe(de).then((l) => {
     if (de !== dueno) return;
     const previas = new Map(mias.map((m) => [m.id, m]));
-    ponerMias([...mias.filter((m) => !l.some((f) => f.id === m.id)), ...l.sort((a, b) => b.creada - a.creada).map((f) => previas.get(f.id) ?? aLamina(f))]);
+    ponerMias([...mias.filter((m) => !l.some((f) => f.id === m.id)), ...l.sort((a, b) => b.creada - a.creada).map((f) => { const p = previas.get(f.id); return p ? (p.titulo === f.titulo ? p : { ...p, titulo: f.titulo }) : aLamina(f); })]);
   }));
 }
 export const recargarMias = () => { carga = null; return cargarMias(); };
@@ -242,7 +245,7 @@ export async function agregarFoto(archivo: File): Promise<Lamina> {
   mapa.close();
   const blob = await new Promise<Blob | null>((ok) => c.toBlob(ok, "image/jpeg", 0.88));
   if (!blob) throw new Error("No se pudo preparar la imagen. Inténtalo de nuevo.");
-  const nombre = archivo.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim().slice(0, 40) || "Mi foto";
+  const nombre = archivo.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim().slice(0, LARGO_NOMBRE).trim() || "Mi foto";
   const foto: Foto = { id: uuid(), titulo: nombre[0].toLocaleUpperCase("es") + nombre.slice(1), ancho: c.width, alto: c.height, blob, creada: Date.now(), dueno };
   await cargarMias();
   await ponerFoto(foto);
@@ -251,6 +254,17 @@ export async function agregarFoto(archivo: File): Promise<Lamina> {
   // Con cuenta, también va a la nube; si falla, se reintenta al sincronizar.
   void puente.foto?.(foto).catch(() => undefined);
   return l;
+}
+export const LARGO_NOMBRE = 40;
+/** Se ve al instante; la promesa termina cuando también lo sabe la nube. */
+export async function renombrarFoto(id: string, titulo: string) {
+  ponerMias(mias.map((l) => (l.id === id ? { ...l, titulo } : l)));
+  const f = (await fotosDe(dueno)).find((v) => v.id === id);
+  if (!f) return;
+  const nueva = { ...f, titulo, renombrada: !!dueno };
+  await ponerFoto(nueva);
+  // Si falla, se reintenta al sincronizar.
+  await puente.nombre?.(nueva).catch(() => undefined);
 }
 export async function quitarFoto(id: string) {
   const conHistorial = leer().armados.some((a) => a.lamina === id), g = leer().guardados;
