@@ -1,0 +1,5 @@
+project_id = "piezario"
+
+# Quien se registra todavía no tiene sesión: la función revisa la clave pública por su cuenta.
+[functions.registrar]
+verify_jwt = false

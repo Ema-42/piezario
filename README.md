@@ -64,7 +64,7 @@ No hace falta instalar una base de datos: `npm run base` trae una de prueba. Par
 La base local es solo para desarrollo. Para publicar la app:
 
 1. Crea un proyecto en [Supabase](https://supabase.com) y aplica el archivo de `supabase/migrations/`.
-2. En **Authentication → Sign In / Providers → Email**, apaga **Confirm email**.
+2. Publica la función de registro: `npx supabase functions deploy registrar --project-ref TU_PROYECTO`. Crea las cuentas sin pedir que se confirme el correo.
 3. Pon la URL y la clave publicable del proyecto en `.env.local`.
 
 ## Controles de la mesa

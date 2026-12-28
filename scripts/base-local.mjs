@@ -64,12 +64,12 @@ async function atender(req, url, cuerpo) {
   const token = req.headers.authorization?.replace(/^Bearer /, ""), json = () => JSON.parse(cuerpo.toString() || "{}");
   const quien = token ? (await enFila(() => db.query("select u.* from auth.sesiones s join auth.users u on u.id=s.usuario_id where acceso=$1", [token]))).rows[0] : null, uid = quien?.id;
   const ruta = url.pathname, q = url.searchParams;
-  if (ruta === "/auth/v1/signup") {
-    const { email, password } = json();
-    if (!password || password.length < 6) throw error(422, "weak_password", "Password should be at least 6 characters.");
-    if ((await enFila(() => db.query("select 1 from auth.users where email=lower($1)", [email]))).rows.length) throw error(422, "user_already_exists", "User already registered");
-    const u = (await enFila(() => db.query("insert into auth.users(email,clave) values (lower($1),$2) returning *", [email, cifra(password)])).catch(() => { throw error(500, "unexpected_failure", "Database error saving new user"); })).rows[0];
-    return sesion(u);
+  // Lo mismo que supabase/functions/registrar.
+  if (ruta === "/functions/v1/registrar") {
+    const { correo, clave } = json(), no = (motivo) => ({ ok: false, motivo });
+    if (!clave || clave.length < 8) return no("clave_debil");
+    if ((await enFila(() => db.query("select 1 from auth.users where email=lower($1)", [correo]))).rows.length) return no("ya_existe");
+    return enFila(() => db.query("insert into auth.users(email,clave) values (lower($1),$2)", [correo, cifra(clave)])).then(() => ({ ok: true }), () => no("en_uso"));
   }
   if (ruta === "/auth/v1/token") {
     const c = json();

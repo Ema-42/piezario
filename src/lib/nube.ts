@@ -50,12 +50,12 @@ async function aplicar(s: Session | null) {
 }
 
 const AVISOS: [RegExp, string][] = [
-  [/already registered|already_exists/i, "Ya hay una cuenta con ese correo. Entra con tu contraseña."],
-  [/saving new user/i, "No se pudo crear la cuenta: ese Gmail ya está en uso o no es válido."],
+  [/ya_existe/, "Ya hay una cuenta con ese correo. Entra con tu contraseña."],
+  [/en_uso|no_gmail/, "No se pudo crear la cuenta: ese Gmail ya está en uso o no es válido."],
   [/invalid login|invalid_credentials/i, "El correo o la contraseña no coinciden."],
-  [/password/i, "La contraseña es muy corta o muy fácil de adivinar."],
-  [/rate limit|too many/i, "Demasiados intentos seguidos. Espera un minuto."],
-  [/fetch|network/i, "No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo."],
+  [/clave_debil/, "La contraseña es muy corta o muy fácil de adivinar."],
+  [/demasiados|rate limit|too many/i, "Demasiados intentos seguidos. Espera un minuto."],
+  [/fetch|network|send a request/i, "No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo."],
   [/telefono/i, "Revisa el número de celular."],
 ];
 const claro = (m?: string) => new Error(AVISOS.find(([r]) => r.test(m ?? ""))?.[1] ?? "Algo falló. Inténtalo de nuevo.");
@@ -72,9 +72,13 @@ export async function completarPerfil(d: DatosPerfil) {
 }
 export async function crearCuenta(correo: string, clave: string, d: DatosPerfil) {
   await iniciar();
-  const { data, error } = await nube().auth.signUp({ email: correo.trim().toLowerCase(), password: clave });
+  const email = correo.trim().toLowerCase();
+  // La función crea la cuenta ya confirmada; el registro normal de Supabase pediría abrir un correo.
+  const r = await nube().functions.invoke<{ ok: boolean; motivo?: string }>("registrar", { body: { correo: email, clave } });
+  if (r.error) throw claro(r.error.message);
+  if (!r.data?.ok) throw claro(r.data?.motivo);
+  const { data, error } = await nube().auth.signInWithPassword({ email, password: clave });
   if (error) throw claro(error.message);
-  if (!data.session) throw new Error("La cuenta quedó creada, pero el servidor pide confirmar el correo.");
   await aplicar(data.session);
   let listo = () => {};
   trayendo = new Promise((ok) => { listo = ok; });
