@@ -1,0 +1,32 @@
+{
+  "name": "piezario",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "ilustrar": "node scripts/ilustrar.mjs",
+    "base": "node scripts/base-local.mjs",
+    "paises": "node scripts/paises.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.121.0",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "country-flag-icons": "1.6.20",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.3",
+    "libphonenumber-js": "1.13.19",
+    "sharp": "^0.35.6",
+    "typescript": "^5"
+  }
+}
